@@ -1,0 +1,34 @@
+name: Runtime guard checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -e ".[dev,security]"
+      - name: Lint the task gateway
+        run: python -m ruff check guard/http.py guard/mcp_intent.py guard/task_api.py guard/task_scope.py
+      - run: python -m pytest -q -ra
+      - run: python -m guard.cli doctor
+      - run: python -m guard.cli policy lint
+      - name: Verify the published simulation targets
+        run: |
+          python -m eval_guard.run_heldout --output-dir ci-guard-results
+          python scripts/check_guard_replay.py ci-guard-results/heldout.json

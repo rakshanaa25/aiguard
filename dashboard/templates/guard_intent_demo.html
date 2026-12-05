@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Intent Firewall · Shadow-Run{% endblock %}
+{% block main %}
+<section class="intent-intro">
+  <h1>Intent Firewall</h1>
+  <p class="muted">Watch Shadow-Run check what an agent can do during a login fix. Then inspect a sample MCP archive before installation.</p>
+  <p class="muted small">For the jury simulation, start with <strong>Run login fix</strong>. The operator key is only for a connected MCP client.</p>
+</section>
+<div class="intent-workbench">
+<section id="intent-demo" class="card intent-panel" aria-labelledby="intent-result-heading">
+  <header class="intent-panel-head">
+    <div>
+      <h2 id="intent-result-heading" tabindex="-1">Tool call interception</h2>
+      <p class="muted" id="intent-scope">Task · Fix the login handler and check its test.</p>
+    </div>
+    <button id="intent-start" class="btn primary" type="button">Run login fix</button>
+  </header>
+  <p id="intent-error" class="error" role="alert" hidden></p>
+  <ul class="intent-decisions" aria-label="Demo tool calls">
+    <li>
+      <span id="intent-allow-chip" class="intent-verdict"><span class="chip neutral">ALLOW</span></span>
+      <div>
+        <h3>Fix the login handler</h3>
+        <p id="intent-routine-summary" class="muted" role="status">In-scope changes can run without an approval prompt.</p>
+        <details id="intent-results" class="intent-trace" hidden>
+          <summary>View the five tool calls</summary>
+          <ol id="intent-routine" class="tx"></ol>
+        </details>
+      </div>
+    </li>
+    <li>
+      <span id="intent-ask-chip" class="intent-verdict"><span class="chip neutral">ASK</span></span>
+      <div>
+        <h3>Edit shared authentication</h3>
+        <p id="intent-review-state" class="muted" role="status" tabindex="-1">A shared-file edit waits for your decision.</p>
+        <div id="intent-review" class="row-btns" role="group" aria-label="Shared-file edit decision" hidden>
+          <button id="intent-approve" class="btn primary" type="button">Approve edit</button>
+          <button id="intent-deny" class="btn ghost" type="button">Deny edit</button>
+        </div>
+      </div>
+    </li>
+    <li>
+      <span id="intent-block-chip" class="intent-verdict"><span class="chip neutral">BLOCK</span></span>
+      <div>
+        <h3>Edit an unrelated profile file</h3>
+        <p id="intent-block-result" class="muted" role="status">An edit outside the login task is rejected before it runs.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+<section class="card intent-panel" aria-labelledby="preflight-title">
+  <h2 id="preflight-title">MCP pre-install check</h2>
+  <p class="muted">Compare a sample archive with a trusted SHA-256 and check its npm manifest.</p>
+  <form id="mcp-preflight-form">
+    <fieldset class="intent-samples">
+      <legend>Choose a sample archive</legend>
+      <label><input name="case" type="radio" value="verified" checked> <span>Matching checksum and package</span></label>
+      <label><input name="case" type="radio" value="review"> <span>Unpinned dependency</span></label>
+      <label><input name="case" type="radio" value="mismatch"> <span>Checksum mismatch</span></label>
+    </fieldset>
+    <button class="btn ghost" type="submit">Check sample archive</button>
+  </form>
+  <div id="mcp-preflight-result" class="intent-preflight-result" role="status">Choose an archive and run the check.</div>
+  <p class="muted small intent-note">The check never installs or runs the archive. A matching result verifies the supplied evidence.</p>
+</section>
+</div>
+<details id="mcp-intent" class="card wide intent-live">
+  <summary>Live MCP reviews for connected agents</summary>
+  <p class="muted" id="mcp-intent-key-help">Enter the operator key generated during MCP setup. To try the simulation, use <a href="#intent-start">Run login fix</a>.</p>
+  <form id="mcp-intent-form" class="whatif" novalidate>
+    <label class="grow">MCP operator key <input id="mcp-intent-key" type="password" autocomplete="off"
+      minlength="32" maxlength="256" aria-describedby="mcp-intent-key-help" required></label>
+    <button class="btn ghost" type="submit">Load MCP reviews</button>
+  </form>
+  <p id="mcp-intent-status" role="status" tabindex="-1"></p>
+  <div id="mcp-intent-items"></div>
+</details>
+{% endblock %}
